@@ -1,0 +1,30 @@
+name: Docker Image Promotion
+
+on:
+  workflow_dispatch:
+    inputs:
+      tags:
+        description: "Tags to promote (comma-separated)"
+        type: string
+        default: "main"
+        required: true
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  id-token: write
+  attestations: write
+  artifact-metadata: write
+  contents: read
+
+jobs:
+  promote:
+    uses: justadvancetechnology/github-workflows/.github/workflows/docker-promote-jfrog.yaml@ca96f54d1f0d4b09a2c266b4619402d48d376103 # v2.0.2
+    with:
+      group_name: ja
+      image_name: ja-platform-api
+      target_env: prod
+      source_env: dev
+      tags: ${{ inputs.tags }}

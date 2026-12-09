@@ -1,0 +1,75 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "sync-app",
+  "title": "Sync Application",
+  "description": "Triggers a deployment sync for an application, applying the latest configuration from Git.",
+  "cli": {
+    "path": "app sync"
+  },
+  "method": "POST",
+  "path": "/api/v1/deploy/apps/sync",
+  "type": "object",
+  "required": [
+    "provider",
+    "cluster",
+    "project_id",
+    "app_name"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "provider": {
+      "type": "string",
+      "enum": [
+        "aws",
+        "ovh"
+      ],
+      "description": "Cloud provider"
+    },
+    "cluster": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Cluster name (e.g., \"apps-dev-1\")"
+    },
+    "project_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Project ID in format group-name (e.g., \"ja-testing\")"
+    },
+    "app_name": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Application name"
+    },
+    "argo_app_name": {
+      "type": "string",
+      "description": "Explicit backend application name. If omitted, discovered automatically via API lookup."
+    },
+    "prune": {
+      "type": "boolean",
+      "default": false,
+      "description": "Remove resources not defined in Git"
+    },
+    "dry_run": {
+      "type": "boolean",
+      "default": false,
+      "description": "Preview changes without applying"
+    }
+  },
+  "response": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "description": "Sync status (syncing, synced, failed)"
+      },
+      "message": {
+        "type": "string",
+        "description": "Human-readable status message"
+      },
+      "revision": {
+        "type": "string",
+        "description": "Git revision being synced to"
+      }
+    }
+  }
+}

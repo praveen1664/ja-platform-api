@@ -1,0 +1,300 @@
+# golangci-lint v2 schema. The version is pinned in the Makefile as GOLANGCI_LINT_VER,
+# never here and never in CI.
+#
+# Intent: restrictive by default. Two goals, and they are not the same goal.
+#   1. Catch real bugs (unchecked errors, leaked bodies, missing context).
+#   2. Catch machine-generated slop: dead parameters, copy-paste, functions that grew
+#      without anyone deciding they should, errors flattened into strings.
+#
+# Anything disabled or deferred below is recorded with a written reason and a measured
+# issue count, so the next person inherits the decision instead of the mystery. If a
+# linter is fighting the codebase rather than improving it, argue it out and record the
+# outcome here instead of sprinkling nolint directives.
+#
+# One linter is deliberately NOT enabled, and the decision is backed by a measurement
+# rather than a preference:
+#
+#   goconst — the strings whose repetition is actually dangerous are now constants
+#     (internal/service/identifiers.go): the created_by label that decides which PRs are
+#     ours to touch, values.yaml, kustomization.yaml and the blob tree-entry type. A typo in
+#     any of those is silent and costly. What remains is a long tail of log-field names and
+#     JSON keys inside one large package, where the literal at the call site IS the
+#     documentation and a constant is a lookup for no gain. There is no threshold that
+#     separates the two, which is the argument against turning it on — occurrences of 3/4/5/
+#     6/8 leave 190/156/115/89/58 findings respectively, all tail.
+#
+# govet shadow, mnd and paralleltest used to be listed here too. All three are on now:
+# shadow's 43 sites were renamed, mnd's 86 became named constants (timeouts, page sizes,
+# file permissions, size limits) with only structural small integers exempted, and
+# paralleltest runs with ignore-missing so it keeps the half that finds bugs — see settings.
+#
+# Everything else the access-gateway config enables is on, with findings fixed rather than
+# excluded. Complexity limits are pinned to today's measurements — see the settings block.
+version: "2"
+
+run:
+  timeout: 5m
+  # Tests are 101 of 246 files here. Linting them is most of the value.
+  tests: true
+
+linters:
+  default: none
+  enable:
+    # --- Correctness and safety ---
+    - govet          # printf mismatches, lock copying, unsafe pointer arithmetic
+    - staticcheck    # bug hunting plus simplifications (absorbed gosimple in v2)
+    - errcheck       # unhandled errors, the single most common generated defect
+    - unused         # dead code. With default:none this must be named explicitly
+    - ineffassign    # assignments nothing reads
+    - asasalint      # passing a []any where variadic any was meant
+    - bidichk        # bidirectional unicode, the trojan-source class
+    - nilerr         # returning nil when err is non-nil
+    - bodyclose      # unclosed HTTP response bodies
+    - errorlint      # comparing errors with == instead of errors.Is, bad %w usage
+    - exhaustive     # switch over an enum type missing cases
+    - durationcheck  # multiplying two durations
+    - makezero       # append to a slice created with a non-zero length
+    - fatcontext     # context created in a loop
+    - reassign       # reassigning another package's variables
+    - recvcheck      # mixed pointer and value receivers on one type
+    - nilnil         # returning (nil, nil) where callers cannot distinguish
+    - noctx          # HTTP requests built without a context
+    - contextcheck   # dropping an inherited context
+    - forcetypeassert # unchecked type assertions panic on the unexpected shape
+
+    # --- Security. This process holds a GitHub App key, ArgoCD tokens and every Infisical
+    # secret a caller can reach, so this one is not optional.
+    - gosec
+
+    # --- Consistency and style ---
+    - revive         # configured below, the style backbone
+    - gocritic       # mechanics, style and performance diagnostics
+    - misspell
+    - perfsprint     # fmt.Sprintf where a cheaper conversion exists
+    - nakedret       # naked returns, which hide what is actually being returned
+    - predeclared    # shadowing predeclared identifiers, e.g. naming a variable cap
+    - unconvert      # redundant type conversions
+    - usestdlibvars  # http.MethodGet over the string "GET"
+    - godot          # comments end in a period
+    - errname        # sentinel errors named Err*, error types named *Error
+    - canonicalheader # non-canonical HTTP header names, and this service rewrites headers
+    - intrange       # Go 1.22 range-over-int where it applies
+
+    # --- Complexity, as ratchets rather than aspirations. See the settings block for what
+    # each threshold is pinned to and why.
+    - gocognit
+    - gocyclo
+    - nestif
+    - funlen
+    - dupl
+    - interfacebloat
+
+    # --- Slop defences ---
+    - unparam        # parameters and results nothing uses
+    - copyloopvar    # loop variable capture
+    - wastedassign
+    - thelper        # test helpers that forget t.Helper()
+    - mnd            # unexplained numeric literals
+    - paralleltest   # subtests that mishandle t.Parallel — see settings for the scope
+
+  settings:
+    revive:
+      rules:
+        # No arguments: the stuttering check is on by default, which is what we want.
+        - name: exported
+        - name: var-naming
+        - name: package-comments
+        - name: indent-error-flow
+        - name: errorf
+        - name: context-as-argument
+        - name: context-keys-type
+        - name: unreachable-code
+        - name: redefines-builtin-id
+        - name: superfluous-else
+        - name: unused-parameter
+        - name: early-return
+
+    errcheck:
+      # An explicit `_ =` is the sanctioned way to say "I decided to ignore this".
+      # Requiring more than that pushes people toward nolint comments, which are worse
+      # because they are invisible at the call site.
+      check-blank: false
+      # check-type-assertions stays off until the 71 unchecked assertions are dealt
+      # with (BRO-1251). 68 of them are in tests.
+      check-type-assertions: false
+
+    govet:
+      enable-all: true
+      disable:
+        # fieldalignment optimises struct memory layout. Real, but it reorders fields for
+        # bytes rather than for readability, and this codebase's structs are documents
+        # people read.
+        - fieldalignment
+
+    gocritic:
+      enabled-tags:
+        - diagnostic
+        - style
+        - performance
+        - opinionated
+      disabled-checks:
+        # Both are pass-by-value size complaints. Honouring them means changing
+        # exported handler and service signatures to pointers across ~57 sites, which
+        # trades a real readability property (value semantics, no aliasing) for bytes
+        # that have never shown up in a profile. Revisit with a benchmark, not a linter.
+        - hugeParam
+        - rangeValCopy
+
+    exhaustive:
+      default-signifies-exhaustive: true
+
+    mnd:
+      ignored-functions:
+        # Exit codes are the interface, not a magic number.
+        - os.Exit
+        # The final argument to SplitN is the shape of the split, which is the meaning of
+        # the call, not a value that wants a name.
+        - strings.SplitN
+      ignored-numbers:
+        # Small integers in shape checks (len(parts) != 2, SetIndent(2), Column - 3) are
+        # structural, not magic: naming them adds a lookup without adding information.
+        # Everything above this got a named constant instead.
+        - "2"
+        - "3"
+
+    paralleltest:
+      # ignore-missing keeps the half of this linter that finds bugs and drops the half that
+      # would cause them. Requiring t.Parallel on all 1017 top-level tests is not viable
+      # here: t.Parallel panics when combined with t.Setenv, which this suite uses in five
+      # files (23 times in config_test.go alone), and the suites share package-level
+      # fixtures. What stays on is the part that catches a subtest mishandling t.Parallel,
+      # which is a real and silent source of flakes. `make test` already runs packages
+      # concurrently, which is where the wall-clock win actually comes from.
+      ignore-missing: true
+      ignore-missing-subtests: false
+
+    # --- Complexity thresholds.
+    #
+    # These are pinned at what the codebase measures TODAY, not at what good looks like.
+    # That makes them ratchets: nothing may get worse, and the number comes down as
+    # functions get split. Set to an aspirational value instead, they would fail on day one
+    # and get switched off, which is how a project ends up with no complexity gate at all.
+    #
+    # Measured 2026-08-01, production code only. gocognit distribution: 57 functions over
+    # 20, 29 over 30, 16 over 40, 5 over 60. The six worst are named here so the follow-up
+    # work has addresses instead of adjectives:
+    #   156  internal/cli/command.go              BuildCommand
+    #   103  internal/rbac/service.go             BuildPolicy
+    #   103  internal/http/handler/app_find_handler.go  (*AppFindHandler).Find
+    #    77  cmd/mcp/handler.go                   makeHandler
+    #    72  cmd/server/main.go                   main
+    #    60  internal/service/deployment_file_get.go   (*DeploymentService).FileGet
+    # Lower each threshold in the commit that refactors the function holding the maximum.
+    gocognit:
+      min-complexity: 156
+
+    gocyclo:
+      # Max today is 61 (cmd/mcp/handler.go makeHandler).
+      min-complexity: 61
+
+    nestif:
+      # Max today is 32 (app_find_handler.go Find).
+      min-complexity: 32
+
+    funlen:
+      # A linter only reports what exceeds its threshold, so each measurement hid the next
+      # tier behind the last. Took three passes to find the floor. True maxima today:
+      #   403 lines / 245 statements  cmd/server/main.go   main
+      #   220 lines / 113 statements  internal/cli/command.go  BuildCommand
+      #   188 lines                   internal/rbac/service.go BuildPolicy
+      # main() doing 403 lines of wiring is the largest single piece of debt these numbers
+      # expose, and splitting it is also what would let the gocognit ceiling come down.
+      lines: 403
+      statements: 245
+
+    dupl:
+      # Largest clone today is 408 tokens: the four deployment_file_handler CRUD
+      # handlers, which are near-identical by construction. Pinned above it so a NEW
+      # clone fails; collapsing those four is the follow-up.
+      threshold: 410
+
+    interfacebloat:
+      # GitHubServiceInterface has 30 methods because it mirrors the surface of the GitHub
+      # API this service actually uses. Splitting it is a real refactor, not a config change.
+      max: 30
+
+    gosec:
+      excludes:
+        # G104 duplicates errcheck and reports it worse.
+        - G104
+
+  exclusions:
+    rules:
+      # 428 of the 446 unused-parameter hits are in tests: mock and fake
+      # implementations whose signatures are fixed by the interface they satisfy.
+      # Renaming those parameters to `_` deletes the only documentation of what the
+      # argument is. The rule stays on for production code, where an unused parameter
+      # is a real smell.
+      - path: _test\.go
+        linters:
+          - revive
+        text: unused-parameter
+
+      # scripts/ are one-shot developer utilities that call log.Fatal on every error
+      # path. exitAfterDefer is right that the deferred Body.Close does not run, but the
+      # process is exiting and the kernel reclaims the descriptor, so the only fix worth
+      # anything is restructuring 800 lines of untested script into run() error. Not
+      # worth it for what these are. The rule stays on for the server and the CLI.
+      - path: ^scripts/
+        linters:
+          - gocritic
+        text: exitAfterDefer
+
+      # These three are production invariants, not test hygiene. In tests the same patterns
+      # are deliberate: mocks return (nil, nil) to simulate "not found" (nilnil, 58 hits),
+      # httptest.NewRequest is the idiomatic constructor and takes no context (noctx, 292),
+      # and a mock's type assertion failing should panic the test loudly rather than being
+      # handled (forcetypeassert, 68). Enforcing them in tests buys nothing and costs 418
+      # edits.
+      # Table-driven tests repeat structure by design, and a fixture that reads linearly
+      # beats one factored for brevity. Complexity limits earn their keep in production
+      # code, not here.
+      - path: _test\.go
+        linters:
+          - dupl
+          - funlen
+          - gocognit
+          - gocyclo
+          - nestif
+
+      - path: _test\.go
+        linters:
+          - nilnil
+          - noctx
+          - forcetypeassert
+
+      # gosec in tests reports fixture noise: synthetic credentials in table cases (G101),
+      # 0644 on files written into t.TempDir (G306), and reads of paths the test itself just
+      # built (G304). None of it ships. Real secrets in tests are gitleaks' job, and that one
+      # runs over tests too — see .gitleaks.toml, where the only two allowlisted values are
+      # scoped to both a path and the literal.
+      - path: _test\.go
+        linters:
+          - gosec
+
+formatters:
+  enable:
+    # gofumpt is a strict superset of gofmt. Picked deliberately: the point is that nobody
+    # argues about formatting, and the stricter tool leaves less to argue about.
+    - gofumpt
+    - goimports
+  settings:
+    goimports:
+      # Local imports come after standard library and third-party.
+      local-prefixes:
+        - "github.com/justadvancetechnology/ja-platform-api"
+
+issues:
+  # Never truncate. A capped report hides how much is actually wrong.
+  max-issues-per-linter: 0
+  max-same-issues: 0

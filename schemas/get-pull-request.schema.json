@@ -1,0 +1,57 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "get-pull-request",
+  "title": "Get Pull Request",
+  "description": "Gets the status of a specific pull request.",
+  "cli": { "path": "changes get" },
+  "method": "GET",
+  "path": "/api/v1/pull-requests/{number}",
+  "parameters": {
+    "path": {
+      "type": "object",
+      "required": ["number"],
+      "properties": {
+        "number": { "type": "integer", "description": "Pull request number" }
+      }
+    },
+    "query": {
+      "type": "object",
+      "properties": {
+        "owner": { "type": "string", "description": "Repository owner (defaults to GitOps repo owner)", "examples": ["justadvancetechnology"] },
+        "repo": { "type": "string", "description": "Repository name (defaults to GitOps repo)", "examples": ["argocd", "terragrunt"] }
+      }
+    }
+  },
+  "response": {
+    "type": "object",
+    "properties": {
+      "owner": { "type": "string" },
+      "repo": { "type": "string" },
+      "number": { "type": "integer" },
+      "title": { "type": "string" },
+      "author": { "type": "string" },
+      "url": { "type": "string" },
+      "state": { "type": "string" },
+      "draft": { "type": "boolean" },
+      "mergeable_state": { "type": "string" },
+      "branch": { "type": "string" },
+      "labels": { "type": "array", "items": { "type": "string" } },
+      "reviewers": { "type": "array", "items": { "type": "string" } },
+      "overall_check_status": { "type": "string" },
+      "checks": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": { "type": "string" },
+            "status": { "type": "string" },
+            "conclusion": { "type": "string" }
+          }
+        }
+      },
+      "needs_assistance": { "type": "boolean" },
+      "updated_at": { "type": "string", "format": "date-time" },
+      "required_checks_state": { "type": "string" }
+    }
+  }
+}

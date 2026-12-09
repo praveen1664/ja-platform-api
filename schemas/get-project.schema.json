@@ -1,0 +1,48 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "get-project",
+  "title": "Get Project",
+  "description": "Gets a specific infrastructure project by ID.",
+  "cli": { "path": "platform get" },
+  "method": "GET",
+  "path": "/api/v1/projects/{id}",
+  "parameters": {
+    "path": {
+      "type": "object",
+      "required": ["id"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Project ID (e.g., \"ja\")",
+          "completion": {
+            "endpoint": "/api/v1/projects",
+            "path": "data.projects",
+            "field": "id",
+            "params": {}
+          }
+        }
+      }
+    }
+  },
+  "response": {
+    "type": "object",
+    "properties": {
+      "id": { "type": "string" },
+      "name": { "type": "string" },
+      "group": { "type": "string" },
+      "file_path": { "type": "string" },
+      "values": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "path": { "type": "string", "description": "Dot-separated path (e.g., 'github.repositories[0].name')" },
+            "value": { "description": "Value at this path" }
+          }
+        },
+        "description": "Flattened configuration values as dot-paths"
+      }
+    },
+    "description": "Project object with flattened configuration values"
+  }
+}

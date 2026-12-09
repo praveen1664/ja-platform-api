@@ -1,0 +1,48 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "list-project-pull-requests",
+  "title": "List Project Pull Requests",
+  "description": "Lists open pull requests for a specific project.",
+  "cli": {},
+  "method": "GET",
+  "path": "/api/v1/projects/pull-requests",
+  "parameters": {
+    "query": {
+      "type": "object",
+      "required": [
+        "project_id"
+      ],
+      "properties": {
+        "project_id": {
+          "type": "string",
+          "description": "Project ID (e.g., \"ja-testing\")"
+        }
+      }
+    }
+  },
+  "response": {
+    "type": "object",
+    "properties": {
+      "pull_requests": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "number": {
+              "type": "integer"
+            },
+            "title": {
+              "type": "string"
+            },
+            "url": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "total": {
+        "type": "integer"
+      }
+    }
+  }
+}

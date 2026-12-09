@@ -1,0 +1,130 @@
+version: 2
+
+project_name: jas
+
+release:
+  github:
+    owner: justadvancetechnology
+    name: homebrew-jas
+
+builds:
+  - id: jas
+    main: ./cmd/jas/
+    binary: jas
+    env:
+      - CGO_ENABLED=0
+    goos:
+      - linux
+      - darwin
+      - windows
+    goarch:
+      - amd64
+      - arm64
+    ldflags:
+      - -s -w -X main.version={{.Version}}
+
+  - id: jas-mcp
+    main: ./cmd/mcp/
+    binary: jas-mcp
+    env:
+      - CGO_ENABLED=0
+    goos:
+      - linux
+      - darwin
+      - windows
+    goarch:
+      - amd64
+      - arm64
+    ldflags:
+      - -s -w -X main.version={{.Version}}
+
+archives:
+  - id: jas
+    ids:
+      - jas
+    formats:
+      - tar.gz
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+
+  - id: jas-mcp
+    ids:
+      - jas-mcp
+    formats:
+      - tar.gz
+    name_template: "{{ .ProjectName }}-mcp_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+
+checksum:
+  name_template: "checksums.txt"
+
+changelog:
+  sort: asc
+  filters:
+    exclude:
+      - "^docs:"
+      - "^test:"
+      - "^chore:"
+
+brews:
+  - name: jas
+    ids:
+      - jas
+    repository:
+      owner: justadvancetechnology
+      name: homebrew-jas
+      token: "{{ .Env.HOMEBREW_TAP_TOKEN }}"
+    directory: Formula
+    homepage: "https://github.com/justadvancetechnology/ja-platform-api"
+    description: "CLI for the Just Advance Hosting Services API"
+    install: |
+      bin.install "jas"
+    test: |
+      system "#{bin}/jas", "--version"
+  - name: jas-mcp
+    ids:
+      - jas-mcp
+    repository:
+      owner: justadvancetechnology
+      name: homebrew-jas
+      token: "{{ .Env.HOMEBREW_TAP_TOKEN }}"
+    directory: Formula
+    homepage: "https://github.com/justadvancetechnology/ja-platform-api"
+    description: "MCP server for the Just Advance Hosting Services API"
+    install: |
+      bin.install "jas-mcp"
+    test: |
+      system "#{bin}/jas-mcp", "--version"
+
+scoops:
+  - name: jas
+    ids:
+      - jas
+    repository:
+      owner: justadvancetechnology
+      name: homebrew-jas
+      token: "{{ .Env.HOMEBREW_TAP_TOKEN }}"
+    homepage: "https://github.com/justadvancetechnology/ja-platform-api"
+    description: "CLI for the Just Advance Hosting Services API"
+    commit_author:
+      name: goreleaserbot
+      email: bot@goreleaser.com
+    commit_msg_template: "chore(scoop): bump jas to {{ .Tag }}"
+
+  - name: jas-mcp
+    ids:
+      - jas-mcp
+    repository:
+      owner: justadvancetechnology
+      name: homebrew-jas
+      token: "{{ .Env.HOMEBREW_TAP_TOKEN }}"
+    homepage: "https://github.com/justadvancetechnology/ja-platform-api"
+    description: "MCP server for the Just Advance Hosting Services API"
+    commit_author:
+      name: goreleaserbot
+      email: bot@goreleaser.com
+    commit_msg_template: "chore(scoop): bump jas-mcp to {{ .Tag }}"

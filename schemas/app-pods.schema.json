@@ -1,0 +1,46 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "app-pods",
+  "title": "Application Pods",
+  "description": "Lists all pods belonging to an application, with status, readiness, restarts, and owner information.",
+  "cli": { "path": "app pods" },
+  "method": "GET",
+  "path": "/api/v1/deploy/apps/pods",
+  "parameters": {
+    "query": {
+      "type": "object",
+      "required": ["provider", "cluster", "project_id", "app_name"],
+      "properties": {
+        "provider": { "type": "string", "enum": ["aws", "ovh"], "description": "Cloud provider" },
+        "cluster": { "type": "string", "description": "Cluster name" },
+        "project_id": { "type": "string", "description": "Project ID" },
+        "app_name": { "type": "string", "description": "Application name" }
+      }
+    }
+  },
+  "response": {
+    "type": "object",
+    "properties": {
+      "pods": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": { "type": "string" },
+            "namespace": { "type": "string" },
+            "status": { "type": "string", "description": "Running, Pending, CrashLoopBackOff, etc." },
+            "ready": { "type": "string", "description": "e.g. 2/2" },
+            "restarts": { "type": "integer" },
+            "age": { "type": "string" },
+            "node": { "type": "string" },
+            "ip": { "type": "string" },
+            "owner_kind": { "type": "string" },
+            "owner_name": { "type": "string" },
+            "release": { "type": "string" }
+          }
+        }
+      },
+      "total": { "type": "integer" }
+    }
+  }
+}

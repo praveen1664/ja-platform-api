@@ -1,0 +1,120 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "update-k8s-app",
+  "title": "Update K8s App Configuration",
+  "description": "Updates Kubernetes application configuration files by creating a branch and pull request in the GitOps repository.",
+  "method": "PUT",
+  "path": "/api/v1/k8s/apps",
+  "type": "object",
+  "required": [
+    "cluster",
+    "project_id",
+    "app_name",
+    "files",
+    "title"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "provider": {
+      "type": "string",
+      "enum": [
+        "aws",
+        "ovh"
+      ],
+      "description": "Cloud provider"
+    },
+    "cluster": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Cluster name (e.g., \"apps-dev-1\")"
+    },
+    "project_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Project ID in format group-name (e.g., \"ja-testing\")"
+    },
+    "app_name": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Application name (e.g., \"echo\")"
+    },
+    "files": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Files to update",
+      "items": {
+        "type": "object",
+        "required": [
+          "file_path",
+          "content"
+        ],
+        "properties": {
+          "file_path": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Relative file path from app directory (e.g., \"values.yaml\"). Cannot contain '..' or start with '/'."
+          },
+          "content": {
+            "type": "string",
+            "minLength": 1,
+            "description": "File content to write"
+          },
+          "is_app_file": {
+            "type": "boolean",
+            "default": false,
+            "description": "If true, this is the ArgoCD Application definition file (outside the app directory)"
+          }
+        }
+      }
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Pull request title"
+    },
+    "description": {
+      "type": "string",
+      "description": "Pull request description"
+    },
+    "auto_merge": {
+      "type": "boolean",
+      "default": false,
+      "description": "Auto-merge when checks pass"
+    },
+    "labels": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Additional labels to add to the PR"
+    }
+  },
+  "response": {
+    "type": "object",
+    "properties": {
+      "pr_number": {
+        "type": "integer",
+        "description": "Pull request number"
+      },
+      "pr_url": {
+        "type": "string",
+        "description": "Pull request URL"
+      },
+      "branch_name": {
+        "type": "string",
+        "description": "Branch name created for the PR"
+      },
+      "base_branch": {
+        "type": "string",
+        "description": "Base branch the PR targets"
+      },
+      "files_updated": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "List of file paths that were updated"
+      }
+    }
+  }
+}

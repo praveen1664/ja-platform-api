@@ -1,0 +1,34 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "get-skill",
+  "title": "Get Skill",
+  "description": "Returns the full content of a skill including its procedure, frontmatter, and markdown body. Use the name from list-skills.",
+  "cli": { "path": "platform skills get" },
+  "method": "GET",
+  "path": "/api/v1/skills/{name}",
+  "parameters": {
+    "path": {
+      "type": "object",
+      "required": ["name"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Skill name (e.g. \"grant-repo-access\")"
+        }
+      }
+    }
+  },
+  "response": {
+    "type": "object",
+    "properties": {
+      "name": { "type": "string" },
+      "description": { "type": "string" },
+      "triggers": {
+        "type": "array",
+        "items": { "type": "string" }
+      },
+      "frontmatter": { "type": "object" },
+      "body": { "type": "string" }
+    }
+  }
+}

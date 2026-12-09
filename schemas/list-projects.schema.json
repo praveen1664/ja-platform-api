@@ -1,0 +1,36 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "list-projects",
+  "title": "List Projects",
+  "description": "Lists all infrastructure projects, optionally filtered by group.",
+  "cli": { "path": "platform list" },
+  "method": "GET",
+  "path": "/api/v1/projects",
+  "parameters": {
+    "query": {
+      "type": "object",
+      "properties": {
+        "group": { "type": "string", "description": "Filter by business group (e.g., \"ja\")" }
+      }
+    }
+  },
+  "response": {
+    "type": "object",
+    "properties": {
+      "projects": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": { "type": "string", "description": "Project ID (e.g., \"ja\")" },
+            "name": { "type": "string", "description": "Display name" },
+            "group": { "type": "string", "description": "Business group" },
+            "file_path": { "type": "string", "description": "Path to YAML file in repository" }
+          }
+        },
+        "description": "Projects list (additional dynamic fields depend on schema)"
+      },
+      "total": { "type": "integer" }
+    }
+  }
+}

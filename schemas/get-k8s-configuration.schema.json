@@ -1,0 +1,37 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "get-k8s-configuration",
+  "title": "Get K8s Configuration",
+  "description": "Gets a specific Kubernetes configuration by ID from the GitOps repository.",
+  "method": "GET",
+  "path": "/api/v1/k8s/configurations/{id}",
+  "parameters": {
+    "path": {
+      "type": "object",
+      "required": ["id"],
+      "properties": {
+        "id": { "type": "string", "description": "Configuration ID in format group-name (e.g., \"ja-testing\")" }
+      }
+    }
+  },
+  "response": {
+    "type": "object",
+    "properties": {
+      "id": { "type": "string" },
+      "name": { "type": "string" },
+      "group": { "type": "string" },
+      "apps": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": { "type": "string" },
+            "cluster": { "type": "string" },
+            "provider": { "type": "string" },
+            "app_file_path": { "type": "string" }
+          }
+        }
+      }
+    }
+  }
+}

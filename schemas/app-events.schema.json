@@ -1,0 +1,42 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "app-events",
+  "title": "Application Events",
+  "description": "Lists Kubernetes events for all workloads and pods belonging to an application.",
+  "cli": { "path": "app events" },
+  "method": "GET",
+  "path": "/api/v1/deploy/apps/events",
+  "parameters": {
+    "query": {
+      "type": "object",
+      "required": ["provider", "cluster", "project_id", "app_name"],
+      "properties": {
+        "provider": { "type": "string", "enum": ["aws", "ovh"], "description": "Cloud provider" },
+        "cluster": { "type": "string", "description": "Cluster name" },
+        "project_id": { "type": "string", "description": "Project ID" },
+        "app_name": { "type": "string", "description": "Application name" }
+      }
+    }
+  },
+  "response": {
+    "type": "object",
+    "properties": {
+      "events": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "type": { "type": "string", "description": "Normal or Warning" },
+            "reason": { "type": "string" },
+            "object": { "type": "string", "description": "e.g. Pod/my-pod-xyz" },
+            "message": { "type": "string" },
+            "count": { "type": "integer" },
+            "first_seen": { "type": "string" },
+            "last_seen": { "type": "string" }
+          }
+        }
+      },
+      "total": { "type": "integer" }
+    }
+  }
+}

@@ -1,0 +1,43 @@
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    open-pull-requests-limit: 3
+    schedule:
+      interval: "weekly"
+    groups:
+      all-updates:
+        patterns:
+          - "*"
+  - package-ecosystem: "docker"
+    directory: "/"
+    open-pull-requests-limit: 3
+    schedule:
+      interval: "weekly"
+    groups:
+      all-updates:
+        patterns:
+          - "*"
+  - package-ecosystem: "gomod"
+    directory: "/"
+    open-pull-requests-limit: 3
+    schedule:
+      interval: "weekly"
+    groups:
+      all-updates:
+        patterns:
+          - "*"
+
+  # The dev tool versions live as `tool` directives in tools/<name>/go.mod precisely so
+  # they are visible here. A pin without an update mechanism rots into stale-and-vulnerable
+  # while looking deliberate, which is worse than being unpinned.
+  - package-ecosystem: "gomod"
+    directories:
+      - "/tools/*"
+    open-pull-requests-limit: 5
+    schedule:
+      interval: "weekly"
+    groups:
+      all-updates:
+        patterns:
+          - "*"

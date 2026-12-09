@@ -1,0 +1,117 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "create-app",
+  "title": "Create Application",
+  "description": "Creates a new application by generating Kubernetes manifests and creating a pull request in the GitOps repository. Use chart_repo/chart_name/chart_version for single-release apps, or --release for multi-release apps.",
+  "method": "POST",
+  "path": "/api/v1/deploy/apps",
+  "type": "object",
+  "required": [
+    "cluster",
+    "project_id",
+    "app_name"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "provider": {
+      "type": "string",
+      "enum": [
+        "aws",
+        "ovh"
+      ],
+      "description": "Cloud provider"
+    },
+    "cluster": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Cluster name (e.g., \"apps-dev-1\")"
+    },
+    "project_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Project ID in format group-name (e.g., \"ja-testing\")"
+    },
+    "app_name": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Application name (e.g., \"echo\")"
+    },
+    "chart_repo": {
+      "type": "string",
+      "description": "Helm chart repository URL (single-release mode)",
+      "examples": ["https://justadvancetechnology.github.io/helm-charts"]
+    },
+    "chart_name": {
+      "type": "string",
+      "description": "Helm chart name (single-release mode)",
+      "examples": ["generic-app"]
+    },
+    "chart_version": {
+      "type": "string",
+      "description": "Helm chart version (single-release mode)",
+      "examples": ["1.0.0", "2.0.0"]
+    },
+    "releases": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "cli_array_mode": "repeated",
+      "description": "Multi-release mode: each entry is \"releaseName:chartName:chartRepo:chartVersion\". Mutually exclusive with chart_repo/chart_name/chart_version."
+    },
+    "set": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "cli_array_mode": "repeated",
+      "description": "Initial values via key=value pairs. For single-release: --set replicaCount=5. For multi-release: prefix with release name --set web.replicaCount=5. Use += to append to arrays."
+    },
+    "values": {
+      "type": "string",
+      "description": "Initial values.yaml content (YAML string, single-release mode only). If empty, an empty values file is created."
+    },
+    "auto_merge": {
+      "type": "boolean",
+      "default": false,
+      "description": "Auto-merge the PR when checks pass"
+    },
+    "pr_number": {
+      "type": "integer",
+      "description": "Append changes to an existing PR instead of creating a new one. The PR must be open."
+    },
+    "draft": {
+      "type": "boolean",
+      "default": false,
+      "description": "Create the PR as a draft. Mutually exclusive with --pr."
+    }
+  },
+  "response": {
+    "type": "object",
+    "properties": {
+      "pr_number": {
+        "type": "integer",
+        "description": "Pull request number"
+      },
+      "pr_url": {
+        "type": "string",
+        "description": "Pull request URL"
+      },
+      "branch_name": {
+        "type": "string",
+        "description": "Branch name created for the PR"
+      },
+      "base_branch": {
+        "type": "string",
+        "description": "Base branch the PR targets"
+      },
+      "files_created": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "List of file paths that were created"
+      }
+    }
+  }
+}

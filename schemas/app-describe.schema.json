@@ -1,0 +1,86 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "app-describe",
+  "title": "Describe Pod",
+  "description": "Returns detailed information about a specific pod, including containers, volumes, conditions, and resource requirements.",
+  "cli": { "path": "app describe" },
+  "method": "GET",
+  "path": "/api/v1/deploy/apps/describe",
+  "parameters": {
+    "query": {
+      "type": "object",
+      "required": ["provider", "cluster", "project_id", "app_name", "pod"],
+      "properties": {
+        "provider": { "type": "string", "enum": ["aws", "ovh"], "description": "Cloud provider" },
+        "cluster": { "type": "string", "description": "Cluster name" },
+        "project_id": { "type": "string", "description": "Project ID" },
+        "app_name": { "type": "string", "description": "Application name" },
+        "pod": { "type": "string", "description": "Pod name" }
+      }
+    }
+  },
+  "response": {
+    "type": "object",
+    "properties": {
+      "name": { "type": "string" },
+      "namespace": { "type": "string" },
+      "node": { "type": "string" },
+      "status": { "type": "string" },
+      "ip": { "type": "string" },
+      "labels": { "type": "object", "additionalProperties": { "type": "string" } },
+      "annotations": { "type": "object", "additionalProperties": { "type": "string" } },
+      "conditions": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "type": { "type": "string" },
+            "status": { "type": "string" },
+            "reason": { "type": "string" },
+            "message": { "type": "string" },
+            "last_transition_time": { "type": "string" }
+          }
+        }
+      },
+      "containers": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": { "type": "string" },
+            "image": { "type": "string" },
+            "state": { "type": "string" },
+            "state_reason": { "type": "string" },
+            "ready": { "type": "boolean" },
+            "restart_count": { "type": "integer" },
+            "ports": { "type": "array", "items": { "type": "string" } },
+            "mounts": { "type": "array", "items": { "type": "string" } },
+            "resources": {
+              "type": "object",
+              "properties": {
+                "requests_cpu": { "type": "string" },
+                "requests_memory": { "type": "string" },
+                "limits_cpu": { "type": "string" },
+                "limits_memory": { "type": "string" }
+              }
+            }
+          }
+        }
+      },
+      "volumes": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": { "type": "string" },
+            "type": { "type": "string" },
+            "source": { "type": "string" }
+          }
+        }
+      },
+      "owner_kind": { "type": "string" },
+      "owner_name": { "type": "string" },
+      "release": { "type": "string" }
+    }
+  }
+}

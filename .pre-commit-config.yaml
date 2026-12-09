@@ -1,0 +1,34 @@
+repos:
+  # Basic file hygiene (fast, language-agnostic)
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-added-large-files
+
+  # One hook per stage, each invoking the composite make target CI invokes.
+  #
+  # Deliberately not one hook per check: listing them here would be a second definition of
+  # "all checks", and the moment a target is added to the Makefile and not to this file, the
+  # hook enforces less than CI does. Calling the composite means the set cannot drift.
+  #
+  # pre-commit is fast and offline. pre-push adds the network and history scans, which is
+  # where they belong: on every commit they would break working offline and get bypassed out
+  # of habit, and a push is the last moment they are still cheaper to find than in CI.
+  - repo: local
+    hooks:
+      - id: precommit
+        name: make precommit (fmt, vet, lint, tidy, secrets, actionlint, test)
+        entry: make precommit
+        language: system
+        pass_filenames: false
+        stages: [pre-commit]
+
+      - id: prepush
+        name: make prepush (adds vulncheck, osv, verify-deps, secret history)
+        entry: make prepush
+        language: system
+        pass_filenames: false
+        stages: [pre-push]

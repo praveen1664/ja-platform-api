@@ -1,0 +1,77 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "update-project-config",
+  "title": "Update Project Configuration",
+  "description": "Updates a project's YAML configuration file by creating a pull request in the infrastructure repository.",
+  "cli": { "path": "platform config update" },
+  "method": "PUT",
+  "path": "/api/v1/projects/{id}/config",
+  "parameters": {
+    "path": {
+      "type": "object",
+      "required": ["id"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Project ID (e.g., \"ja\")",
+          "completion": {
+            "endpoint": "/api/v1/projects",
+            "path": "data.projects",
+            "field": "id",
+            "params": {}
+          }
+        }
+      }
+    }
+  },
+  "type": "object",
+  "required": ["title"],
+  "additionalProperties": false,
+  "properties": {
+    "file_path": {
+      "type": "string",
+      "description": "Path to the configuration file (optional when using --set)"
+    },
+    "content": {
+      "type": "string",
+      "description": "Full YAML replacement (mutually exclusive with --set/--delete)"
+    },
+    "set": {
+      "type": "array",
+      "items": { "type": "string" },
+      "cli_array_mode": "repeated",
+      "description": "key=value pairs (e.g., 'image.tag=v1.2.3'). Use += to append to arrays: 'path += {\"key\": \"val\"}'. Use :type suffix for explicit type: 'key:string=3'."
+    },
+    "delete": {
+      "type": "array",
+      "items": { "type": "string" },
+      "cli_array_mode": "repeated",
+      "description": "Paths to delete (e.g., 'some.key', 'items[2]'). Removes keys or array elements."
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Pull request title"
+    },
+    "description": {
+      "type": "string",
+      "description": "Pull request description"
+    },
+    "pr_number": {
+      "type": "integer",
+      "description": "Append changes to an existing PR instead of creating a new one. The PR must be open."
+    },
+    "draft": {
+      "type": "boolean",
+      "default": false,
+      "description": "Create the PR as a draft. Mutually exclusive with --pr."
+    }
+  },
+  "response": {
+    "type": "object",
+    "properties": {
+      "pr_number": { "type": "integer", "description": "Pull request number" },
+      "pr_url": { "type": "string", "description": "Pull request URL" }
+    }
+  }
+}

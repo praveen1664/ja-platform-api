@@ -1,0 +1,41 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "resource-list",
+  "title": "List Resources",
+  "description": "Lists non-release resource files in an app directory with source tags.",
+  "method": "GET",
+  "path": "/api/v1/deploy/apps/resources",
+  "parameters": {
+    "query": {
+      "type": "object",
+      "required": [
+        "provider",
+        "cluster",
+        "project_id",
+        "app_name"
+      ],
+      "properties": {
+        "provider": {
+          "type": "string",
+          "enum": [
+            "aws",
+            "ovh"
+          ]
+        },
+        "cluster": {
+          "type": "string"
+        },
+        "project_id": {
+          "type": "string"
+        },
+        "app_name": {
+          "type": "string"
+        },
+        "pr_number": {
+          "type": "integer",
+          "description": "Read app state from an existing PR's branch instead of the default branch. The PR must be open."
+        }
+      }
+    }
+  }
+}

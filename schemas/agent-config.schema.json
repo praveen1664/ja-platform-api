@@ -1,0 +1,9 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "agent-config",
+  "title": "Get Agent Configuration",
+  "description": "Returns LLM configuration for the AI agent. Only accessible to service identities.",
+  "method": "GET",
+  "path": "/api/v1/agent/config",
+  "parameters": {}
+}

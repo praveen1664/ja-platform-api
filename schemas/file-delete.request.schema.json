@@ -1,0 +1,65 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "file-delete",
+  "title": "Delete Files",
+  "description": "Deletes file(s) and removes references from kustomization.yaml.",
+  "cli": {
+    "path": "app config delete"
+  },
+  "method": "DELETE",
+  "path": "/api/v1/deploy/apps/files",
+  "type": "object",
+  "required": [
+    "provider",
+    "cluster",
+    "project_id",
+    "app_name",
+    "files"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "provider": {
+      "type": "string",
+      "enum": [
+        "aws",
+        "ovh"
+      ]
+    },
+    "cluster": {
+      "type": "string",
+      "minLength": 1
+    },
+    "project_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "app_name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "cli_array_mode": "repeated",
+      "description": "File(s) to delete from the app directory"
+    },
+    "title": {
+      "type": "string"
+    },
+    "auto_merge": {
+      "type": "boolean",
+      "default": false
+    },
+    "pr_number": {
+      "type": "integer",
+      "description": "Append to an existing PR instead of creating a new one."
+    },
+    "draft": {
+      "type": "boolean",
+      "default": false
+    }
+  }
+}

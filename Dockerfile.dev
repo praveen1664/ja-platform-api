@@ -1,0 +1,9 @@
+FROM golang:1.26-alpine
+
+RUN apk add --no-cache make curl
+
+RUN go install github.com/air-verse/air@latest
+
+WORKDIR /app
+
+CMD ["make", "run"]

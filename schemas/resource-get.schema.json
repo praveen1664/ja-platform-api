@@ -1,0 +1,50 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "resource-get",
+  "title": "Get Resource",
+  "description": "Returns resource file content. Flattened for structured files (yaml/json/toml), raw for others.",
+  "method": "GET",
+  "path": "/api/v1/deploy/apps/resources/content",
+  "parameters": {
+    "query": {
+      "type": "object",
+      "required": [
+        "provider",
+        "cluster",
+        "project_id",
+        "app_name",
+        "file"
+      ],
+      "properties": {
+        "provider": {
+          "type": "string",
+          "enum": [
+            "aws",
+            "ovh"
+          ]
+        },
+        "cluster": {
+          "type": "string"
+        },
+        "project_id": {
+          "type": "string"
+        },
+        "app_name": {
+          "type": "string"
+        },
+        "file": {
+          "type": "string",
+          "description": "Relative path within app directory"
+        },
+        "show_secrets": {
+          "type": "boolean",
+          "default": false
+        },
+        "pr_number": {
+          "type": "integer",
+          "description": "Read app state from an existing PR's branch instead of the default branch. The PR must be open."
+        }
+      }
+    }
+  }
+}

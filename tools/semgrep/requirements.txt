@@ -1,0 +1,15 @@
+# Semgrep's pin lives here rather than as a Makefile variable so Dependabot's pip ecosystem
+# can see and bump it. Same reasoning as the Go tools being real modules.
+#
+# Known limit, stated rather than implied: this pins these two exactly but not their
+# transitive dependencies, so an install is not byte-reproducible. Closing that means a
+# fully compiled, hash-pinned requirements file (pip-tools with --generate-hashes), which
+# also defends against a compromised PyPI release swapping an artifact under an unchanged
+# version. Worth doing, not done here.
+semgrep==1.136.0
+
+# Not a build tool here, a runtime dependency of semgrep: it imports pkg_resources, which
+# setuptools removed in v81. Pinned below that, and pinned explicitly rather than left to
+# whatever the venv happens to bundle, because Python 3.12+ venvs bundle no setuptools at
+# all while 3.9 bundles an old one.
+setuptools==80.10.2

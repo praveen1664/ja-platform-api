@@ -1,0 +1,41 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "pr-ready",
+  "title": "Mark PR Ready",
+  "description": "Marks a draft pull request as ready for review.",
+  "cli": { "path": "changes approve" },
+  "method": "POST",
+  "path": "/api/v1/pull-requests/{number}/ready",
+  "parameters": {
+    "path": {
+      "type": "object",
+      "required": ["number"],
+      "properties": {
+        "number": { "type": "integer", "description": "Pull request number" }
+      }
+    },
+    "query": {
+      "type": "object",
+      "properties": {
+        "owner": { "type": "string", "description": "Repository owner" },
+        "repo": { "type": "string", "description": "Repository name" }
+      }
+    }
+  },
+  "response": {
+    "type": "object",
+    "properties": {
+      "owner": { "type": "string" },
+      "repo": { "type": "string" },
+      "number": { "type": "integer" },
+      "title": { "type": "string" },
+      "author": { "type": "string" },
+      "url": { "type": "string" },
+      "state": { "type": "string" },
+      "draft": { "type": "boolean" },
+      "branch": { "type": "string" },
+      "labels": { "type": "array", "items": { "type": "string" } },
+      "overall_check_status": { "type": "string" }
+    }
+  }
+}

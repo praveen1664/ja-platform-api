@@ -1,0 +1,59 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "create-argocd-project",
+  "title": "Create ArgoCD Project",
+  "description": "Creates ArgoCD bkiloplate files (AppProject, ApplicationSet, Namespace, Artifactory Secret) and opens a pull request in the GitOps repository.",
+  "method": "POST",
+  "path": "/api/v1/argocd/projects",
+  "type": "object",
+  "required": ["provider_clusters", "project", "app", "project_code"],
+  "additionalProperties": false,
+  "properties": {
+    "provider_clusters": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "enum": [
+          "aws_apps-dev-1", "aws_apps-staging-1", "aws_apps-prod-1", "aws_tools-prod-1",
+          "ovh_apps-dev-1", "ovh_apps-staging-1", "ovh_apps-prod-1", "ovh_tools-prod-1"
+        ]
+      },
+      "description": "Provider-cluster pairs (format: provider_cluster, e.g. aws_apps-dev-1)"
+    },
+    "project": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Project identifier (e.g., \"ja_platform\")"
+    },
+    "app": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Application name (e.g., \"gasolina\", \"yokai\")"
+    },
+    "project_code": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Project code from Notion (e.g., \"JATPROJ111\"). Normalized to lowercase with dashes removed."
+    },
+    "pr_number": {
+      "type": "integer",
+      "description": "Append changes to an existing PR instead of creating a new one. The PR must be open."
+    },
+    "draft": {
+      "type": "boolean",
+      "default": false,
+      "description": "Create the PR as a draft. Mutually exclusive with --pr."
+    }
+  },
+  "response": {
+    "type": "object",
+    "properties": {
+      "pr_number": { "type": "integer", "description": "Pull request number" },
+      "pr_url": { "type": "string", "description": "Pull request URL" },
+      "branch_name": { "type": "string", "description": "Branch name created for the PR" },
+      "base_branch": { "type": "string", "description": "Base branch the PR targets" },
+      "files_created": { "type": "array", "items": { "type": "string" }, "description": "List of file paths created" }
+    }
+  }
+}

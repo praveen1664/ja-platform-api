@@ -1,0 +1,68 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "list-pull-requests",
+  "title": "List Pull Requests",
+  "description": "Lists pull requests created by the platform API with optional label-based filtering.",
+  "cli": { "path": "changes list" },
+  "method": "GET",
+  "path": "/api/v1/pull-requests",
+  "parameters": {
+    "query": {
+      "type": "object",
+      "properties": {
+        "owner": { "type": "string", "description": "Repository owner (defaults to GitOps repo owner)", "examples": ["justadvancetechnology"] },
+        "repo": { "type": "string", "description": "Repository name (defaults to GitOps repo)", "examples": ["argocd", "terragrunt"] },
+        "group": { "type": "string", "description": "Filter by group label (e.g., \"ja\")" },
+        "project": { "type": "string", "description": "Filter by project label (e.g., \"testing\")" },
+        "app": { "type": "string", "description": "Filter by app label (e.g., \"echo\")" },
+        "provider": { "type": "string", "description": "Filter by provider label (e.g., \"aws\")" },
+        "cluster": {
+          "type": "string",
+          "description": "Filter by cluster label (e.g., \"apps-dev-1\")",
+          "completion": {
+            "endpoint": "/api/v1/argocd/provider-clusters",
+            "path": "data",
+            "map_key": "provider",
+            "params": {}
+          }
+        },
+        "state": { "type": "string", "enum": ["open", "closed", "all"], "default": "open", "description": "PR state filter" }
+      }
+    }
+  },
+  "response": {
+    "type": "array",
+    "items": {
+      "type": "object",
+      "properties": {
+        "owner": { "type": "string" },
+        "repo": { "type": "string" },
+        "number": { "type": "integer" },
+        "title": { "type": "string" },
+        "author": { "type": "string" },
+        "url": { "type": "string" },
+        "state": { "type": "string" },
+        "draft": { "type": "boolean" },
+        "mergeable_state": { "type": "string" },
+        "branch": { "type": "string" },
+        "labels": { "type": "array", "items": { "type": "string" } },
+        "reviewers": { "type": "array", "items": { "type": "string" } },
+        "overall_check_status": { "type": "string" },
+        "checks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": { "type": "string" },
+              "status": { "type": "string" },
+              "conclusion": { "type": "string" }
+            }
+          }
+        },
+        "needs_assistance": { "type": "boolean" },
+        "updated_at": { "type": "string", "format": "date-time" },
+        "required_checks_state": { "type": "string" }
+      }
+    }
+  }
+}

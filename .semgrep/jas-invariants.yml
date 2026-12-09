@@ -1,0 +1,134 @@
+# Project invariants no off-the-shelf linter knows about.
+#
+# These are the rules a reviewer currently has to remember. golangci-lint cannot express
+# them because they are about this codebase's own contracts, not about Go.
+rules:
+  - id: handler-must-establish-identity
+    languages: [go]
+    severity: ERROR
+    message: >-
+      Every HTTP handler must establish the caller's identity before doing anything else,
+      through one of the sanctioned helpers: requireUser, authctx.FromContext or
+      middleware.GetUserFromContext. A handler that skips this serves whatever it serves to
+      an unauthenticated caller, and no amount of authorization further down helps because
+      there is no subject to authorize. If an endpoint is genuinely public, add it to the
+      allowlist in this rule so the exemption shows up in a diff.
+    patterns:
+      - pattern: |
+          func (h $T) $NAME(w http.ResponseWriter, r *http.Request) {
+            ...
+          }
+      # Sanctioned identity helpers.
+      - pattern-not: |
+          func (h $T) $NAME(w http.ResponseWriter, r *http.Request) {
+            ...
+            requireUser(...)
+            ...
+          }
+      - pattern-not: |
+          func (h $T) $NAME(w http.ResponseWriter, r *http.Request) {
+            ...
+            authctx.FromContext(...)
+            ...
+          }
+      - pattern-not: |
+          func (h $T) $NAME(w http.ResponseWriter, r *http.Request) {
+            ...
+            middleware.GetUserFromContext(...)
+            ...
+          }
+      # checkAccess is strictly stronger than the three above: it resolves the user from
+      # context AND asks the authorization service, refusing when either fails.
+      - pattern-not: |
+          func (h $T) $NAME(w http.ResponseWriter, r *http.Request) {
+            ...
+            if !h.checkAccess(...) {
+              ...
+            }
+            ...
+          }
+      # A handler that delegates wholesale to another handler inherits its check.
+      - pattern-not: |
+          func (h $T) $NAME(w http.ResponseWriter, r *http.Request) {
+            h.$OTHER(w, r)
+          }
+      # --- Public endpoints, allowlisted by name. Each one is a decision, not an oversight.
+      # The OIDC browser flow: there is no session yet, that is the point of these two.
+      - pattern-not: |
+          func (h *AuthHandler) ServeLogin(w http.ResponseWriter, r *http.Request) {
+            ...
+          }
+      - pattern-not: |
+          func (h *AuthHandler) ServeCallback(w http.ResponseWriter, r *http.Request) {
+            ...
+          }
+      # Trades a refresh token for new tokens: the caller has no session yet (that's the
+      # whole point — the access token expired), it authenticates itself by presenting a
+      # valid refresh token to the provider, same trust tier as the two above.
+      - pattern-not: |
+          func (h *AuthHandler) ServeRefresh(w http.ResponseWriter, r *http.Request) {
+            ...
+          }
+      # The CLI fetches its command schema before it can possibly hold a token.
+      - pattern-not: |
+          func (h *SchemaHandler) GetSchema(w http.ResponseWriter, r *http.Request) {
+            ...
+          }
+      - pattern-not: |
+          func (h *SchemaHandler) GetAllSchemas(w http.ResponseWriter, r *http.Request) {
+            ...
+          }
+      # Static reference data, identical for every caller, derived from public charts.
+      - pattern-not: |
+          func (h *HelmChartHandler) GetChartSchema(w http.ResponseWriter, r *http.Request) {
+            ...
+          }
+      - pattern-not: |
+          func (h *SkillsHandler) get(w http.ResponseWriter, r *http.Request) {
+            ...
+          }
+    paths:
+      include:
+        - "internal/http/handler/*.go"
+      exclude:
+        - "*_test.go"
+
+  - id: no-secret-value-in-log
+    languages: [go]
+    severity: ERROR
+    message: >-
+      Do not log a secret value. This process reads GitHub App keys, ArgoCD tokens, OIDC
+      client secrets and every Infisical secret a caller can reach; a log line is the one
+      place those escape the trust boundary without anyone noticing, and logs are shipped,
+      indexed and retained. Log the path or the key name, never the value.
+    patterns:
+      - pattern-either:
+          - pattern: $LOG.Str($KEY, $VAL)
+          - pattern: $LOG.Interface($KEY, $VAL)
+          - pattern: $LOG.Any($KEY, $VAL)
+      # Anchored to the END of the key on purpose. A key that merely contains the word is
+      # usually a locator, not a value — secret_path, token_endpoint, client_secret_id —
+      # and matching those trains people to nolint the rule, which is worse than not having
+      # it. This matches "token", "access_token", "client_secret", "github_private_key",
+      # and not their _path/_endpoint/_url cousins.
+      - metavariable-regex:
+          metavariable: $KEY
+          regex: (?i)"([a-z0-9]+_)*(secret|token|password|passwd|credential|api_key|apikey|private_key)"
+    paths:
+      exclude:
+        - "*_test.go"
+
+  - id: handler-must-not-import-repository
+    languages: [go]
+    severity: ERROR
+    message: >-
+      Handlers talk to services, services talk to repositories. A handler importing the
+      repository package skips the layer that holds the authorization and validation, which
+      is how an endpoint ends up reading state nobody checked the caller may see.
+    pattern: |
+      import "github.com/justadvancetechnology/ja-platform-api/internal/repository"
+    paths:
+      include:
+        - "internal/http/handler/*.go"
+      exclude:
+        - "*_test.go"

@@ -1,0 +1,73 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "release-list",
+  "title": "List Releases",
+  "description": "Lists all Helm releases for a specific application, each with chart info and values file.",
+  "method": "GET",
+  "path": "/api/v1/deploy/apps/releases",
+  "parameters": {
+    "query": {
+      "type": "object",
+      "required": [
+        "provider",
+        "cluster",
+        "project_id",
+        "app_name"
+      ],
+      "properties": {
+        "provider": {
+          "type": "string",
+          "enum": [
+            "aws",
+            "ovh"
+          ],
+          "description": "Cloud provider"
+        },
+        "cluster": {
+          "type": "string",
+          "description": "Cluster name"
+        },
+        "project_id": {
+          "type": "string",
+          "description": "Project ID"
+        },
+        "app_name": {
+          "type": "string",
+          "description": "Application name"
+        },
+        "pr_number": {
+          "type": "integer",
+          "description": "Read app state from an existing PR's branch instead of the default branch. The PR must be open."
+        }
+      }
+    }
+  },
+  "response": {
+    "type": "object",
+    "properties": {
+      "releases": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "chart_name": {
+              "type": "string"
+            },
+            "chart_repo": {
+              "type": "string"
+            },
+            "chart_version": {
+              "type": "string"
+            },
+            "values_file": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  }
+}

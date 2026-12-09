@@ -1,0 +1,58 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "get-project-config",
+  "title": "Get Project Configuration",
+  "description": "Gets the configuration for a specific project as flattened dot-paths.",
+  "cli": { "path": "platform config get" },
+  "method": "GET",
+  "path": "/api/v1/projects/{id}/config",
+  "parameters": {
+    "path": {
+      "type": "object",
+      "required": ["id"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Project ID (e.g., \"ja\")",
+          "completion": {
+            "endpoint": "/api/v1/projects",
+            "path": "data.projects",
+            "field": "id",
+            "params": {}
+          }
+        }
+      }
+    },
+    "query": {
+      "type": "object",
+      "properties": {
+        "pr_number": {
+          "type": "integer",
+          "description": "Read app state from an existing PR's branch instead of the default branch. The PR must be open."
+        },
+        "raw": {
+          "type": "boolean",
+          "description": "Return the unflattened raw file text in 'content' instead of only the flattened values[]. Needed to render and edit the config file."
+        }
+      }
+    }
+  },
+  "response": {
+    "type": "object",
+    "properties": {
+      "file_path": { "type": "string", "description": "Path to the configuration file in the repository" },
+      "content": { "type": "string", "description": "Raw file text. Present only when raw=true is requested." },
+      "values": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "path": { "type": "string", "description": "Dot-separated path (e.g., 'github.repositories[0].name')" },
+            "value": { "description": "Value at this path" }
+          }
+        },
+        "description": "Flattened configuration values as dot-paths"
+      }
+    }
+  }
+}

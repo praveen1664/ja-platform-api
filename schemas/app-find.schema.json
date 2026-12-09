@@ -1,0 +1,78 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "app-find",
+  "title": "Find Applications and Pods",
+  "description": "Searches across all clusters for apps and pods matching a keyword. Returns a flat list of matches with full context.",
+  "cli": { "path": "app find" },
+  "method": "GET",
+  "path": "/api/v1/deploy/apps/find",
+  "parameters": {
+    "query": {
+      "type": "object",
+      "required": ["query"],
+      "properties": {
+        "query": {
+          "type": "string",
+          "description": "Search query (substring match, case-insensitive)",
+          "minLength": 2,
+          "cli_shorthand": "q"
+        },
+        "provider": {
+          "type": "string",
+          "enum": ["aws", "ovh"],
+          "description": "Filter by cloud provider"
+        },
+        "cluster": {
+          "type": "string",
+          "description": "Filter by cluster name"
+        },
+        "project_id": {
+          "type": "string",
+          "description": "Filter by project ID"
+        },
+        "pod": {
+          "type": "boolean",
+          "description": "Search pods only (skip app name matching)"
+        }
+      }
+    }
+  },
+  "response": {
+    "type": "object",
+    "properties": {
+      "query": { "type": "string" },
+      "results": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "type": { "type": "string", "enum": ["app", "pod"] },
+            "match": { "type": "string", "description": "The matched name" },
+            "provider": { "type": "string" },
+            "cluster": { "type": "string" },
+            "project_id": { "type": "string" },
+            "app_name": { "type": "string" },
+            "namespace": { "type": "string", "description": "Pod namespace (pod-type only)" },
+            "node": { "type": "string", "description": "Pod node (pod-type only)" },
+            "status": { "type": "string", "description": "Pod status (pod-type only)" }
+          }
+        }
+      },
+      "errors": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "app_name": { "type": "string" },
+            "provider": { "type": "string" },
+            "cluster": { "type": "string" },
+            "project_id": { "type": "string" },
+            "message": { "type": "string" }
+          }
+        }
+      },
+      "total": { "type": "integer" },
+      "apps_searched": { "type": "integer" }
+    }
+  }
+}

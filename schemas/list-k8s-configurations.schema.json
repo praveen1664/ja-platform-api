@@ -1,0 +1,45 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "list-k8s-configurations",
+  "title": "List K8s Configurations",
+  "description": "Lists all Kubernetes configurations from the GitOps repository, optionally filtered by group.",
+  "method": "GET",
+  "path": "/api/v1/k8s/configurations",
+  "parameters": {
+    "query": {
+      "type": "object",
+      "properties": {
+        "group": { "type": "string", "description": "Filter by business group (e.g., \"ja\")" }
+      }
+    }
+  },
+  "response": {
+    "type": "object",
+    "properties": {
+      "configurations": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": { "type": "string", "description": "Configuration ID (e.g., \"ja-testing\")" },
+            "name": { "type": "string", "description": "Configuration name without group prefix" },
+            "group": { "type": "string", "description": "Business group" },
+            "apps": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name": { "type": "string" },
+                  "cluster": { "type": "string" },
+                  "provider": { "type": "string" },
+                  "app_file_path": { "type": "string" }
+                }
+              }
+            }
+          }
+        }
+      },
+      "total": { "type": "integer" }
+    }
+  }
+}

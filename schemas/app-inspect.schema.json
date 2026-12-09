@@ -1,0 +1,74 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "app-inspect",
+  "title": "Inspect Application",
+  "description": "Returns fully rendered Kubernetes manifests for an application, flattened per manifest. Secrets are redacted by default.",
+  "cli": {
+    "path": "app inspect"
+  },
+  "method": "GET",
+  "path": "/api/v1/deploy/apps/inspect",
+  "parameters": {
+    "query": {
+      "type": "object",
+      "required": [
+        "provider",
+        "cluster",
+        "project_id",
+        "app_name"
+      ],
+      "properties": {
+        "provider": {
+          "type": "string",
+          "enum": [
+            "aws",
+            "ovh"
+          ],
+          "description": "Cloud provider"
+        },
+        "cluster": {
+          "type": "string",
+          "description": "Cluster name"
+        },
+        "project_id": {
+          "type": "string",
+          "description": "Project ID"
+        },
+        "app_name": {
+          "type": "string",
+          "description": "Application name"
+        },
+        "show_secrets": {
+          "type": "boolean",
+          "default": false,
+          "description": "Show secret values (requires elevated permission)"
+        }
+      }
+    }
+  },
+  "response": {
+    "type": "object",
+    "properties": {
+      "manifests": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "namespace": {
+              "type": "string"
+            },
+            "values": {
+              "type": "array"
+            }
+          }
+        }
+      }
+    }
+  }
+}

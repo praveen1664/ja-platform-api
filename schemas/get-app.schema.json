@@ -1,0 +1,99 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "get-app",
+  "title": "Get Application Details",
+  "description": "Returns details for a specific application including its Helm releases, each with chart info and values file.",
+  "method": "GET",
+  "path": "/api/v1/deploy/apps/detail",
+  "parameters": {
+    "query": {
+      "type": "object",
+      "required": [
+        "provider",
+        "cluster",
+        "project_id",
+        "app_name"
+      ],
+      "properties": {
+        "provider": {
+          "type": "string",
+          "enum": [
+            "aws",
+            "ovh"
+          ],
+          "description": "Cloud provider"
+        },
+        "cluster": {
+          "type": "string",
+          "description": "Cluster name (e.g., \"apps-dev-1\")"
+        },
+        "project_id": {
+          "type": "string",
+          "description": "Project ID (e.g., \"ja-testing\")"
+        },
+        "app_name": {
+          "type": "string",
+          "description": "Application name"
+        },
+        "pr_number": {
+          "type": "integer",
+          "description": "Read app state from an existing PR's branch instead of the default branch. The PR must be open."
+        }
+      }
+    }
+  },
+  "response": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "description": "Application name"
+      },
+      "cluster": {
+        "type": "string",
+        "description": "Cluster name"
+      },
+      "provider": {
+        "type": "string",
+        "description": "Cloud provider"
+      },
+      "project_id": {
+        "type": "string",
+        "description": "Project ID"
+      },
+      "group": {
+        "type": "string",
+        "description": "Business group"
+      },
+      "releases": {
+        "type": "array",
+        "description": "Helm releases for this app",
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "Release name"
+            },
+            "chart_name": {
+              "type": "string",
+              "description": "Helm chart name"
+            },
+            "chart_repo": {
+              "type": "string",
+              "description": "Helm chart repository URL"
+            },
+            "chart_version": {
+              "type": "string",
+              "description": "Helm chart version"
+            },
+            "values_file": {
+              "type": "string",
+              "description": "Values file for this release"
+            }
+          }
+        }
+      }
+    }
+  }
+}

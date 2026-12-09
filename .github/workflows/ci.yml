@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The secret-history scan needs real history. The default shallow checkout would
+          # leave it with nothing to scan, which would pass and mean nothing.
+          fetch-depth: 0
+
+      # The Go version lives in the Makefile, never here. Read it back out.
+      - name: Resolve Go version from Makefile
+        run: echo "GO_VERSION=$(make print-go-version)" >> "$GITHUB_ENV"
+
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version: ${{ env.GO_VERSION }}
+
+      # Setup, not a check. The Go tools run through `go run -modfile=...` so they need no
+      # install; semgrep is Python, so it does.
+      - name: Install semgrep
+        run: make install-semgrep
+
+      # Which commits the secret-history scan covers. The Makefile default
+      # (origin/main..HEAD) is right for a developer's branch but empty on a push to main,
+      # where origin/main is already the pushed commit — a range that scans nothing and
+      # passes. Resolve it from the event instead, and fall back to the whole history rather
+      # than to an empty range: an unresolvable state has to scan more, never less.
+      #
+      # Refs come in through env, never interpolated into the script, so a branch name
+      # cannot become shell.
+      - name: Resolve secret-scan range
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          if [ -n "$BASE_REF" ]; then
+            git fetch --no-tags --quiet origin "+refs/heads/$BASE_REF:refs/remotes/origin/$BASE_REF"
+            echo "SECRETS_LOG_OPTS=origin/$BASE_REF..HEAD" >> "$GITHUB_ENV"
+          elif [ -n "$BEFORE" ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            echo "SECRETS_LOG_OPTS=$BEFORE..HEAD" >> "$GITHUB_ENV"
+          else
+            echo "SECRETS_LOG_OPTS=--all" >> "$GITHUB_ENV"
+          fi
+
+      # Exactly one check step, on purpose.
+      #
+      # The alternative, one step per make target, reads nicer in the UI but lets the SET of
+      # checks drift: add a target to `make ci` and forget the YAML step, and CI silently
+      # runs less than a developer does. One invocation makes that impossible, which is the
+      # whole point of CI mirroring the Makefile. make already names the failing target in
+      # its output, so nothing is lost but decoration.
+      - name: make ci
+        run: make ci

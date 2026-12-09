@@ -1,0 +1,86 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "get-k8s-app",
+  "title": "Get K8s App Configuration",
+  "description": "Reads all files in a K8s app directory from the GitOps repository.",
+  "method": "GET",
+  "path": "/api/v1/k8s/apps",
+  "parameters": {
+    "query": {
+      "type": "object",
+      "required": [
+        "cluster",
+        "project_id",
+        "app"
+      ],
+      "properties": {
+        "cluster": {
+          "type": "string",
+          "description": "Cluster name (e.g., \"apps-dev-1\")"
+        },
+        "project_id": {
+          "type": "string",
+          "description": "Project ID (e.g., \"ja-testing\")"
+        },
+        "app": {
+          "type": "string",
+          "description": "Application name (e.g., \"echo\")"
+        },
+        "provider": {
+          "type": "string",
+          "enum": [
+            "aws",
+            "ovh"
+          ],
+          "description": "Cloud provider"
+        }
+      }
+    }
+  },
+  "response": {
+    "type": "object",
+    "properties": {
+      "provider": {
+        "type": "string"
+      },
+      "cluster": {
+        "type": "string"
+      },
+      "group": {
+        "type": "string"
+      },
+      "project": {
+        "type": "string"
+      },
+      "project_id": {
+        "type": "string"
+      },
+      "app_name": {
+        "type": "string"
+      },
+      "files": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string"
+            },
+            "content": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "directory_path": {
+        "type": "string"
+      },
+      "app_file_path": {
+        "type": "string"
+      },
+      "app_file_content": {
+        "type": "string"
+      }
+    }
+  }
+}

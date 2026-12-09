@@ -1,0 +1,37 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "app-logs",
+  "title": "Application Logs",
+  "description": "Retrieves container logs from a pod belonging to an application. Supports follow mode via SSE.",
+  "cli": { "path": "app logs" },
+  "method": "GET",
+  "path": "/api/v1/deploy/apps/logs",
+  "parameters": {
+    "query": {
+      "type": "object",
+      "required": ["provider", "cluster", "project_id", "app_name", "pod"],
+      "properties": {
+        "provider": { "type": "string", "enum": ["aws", "ovh"], "description": "Cloud provider" },
+        "cluster": { "type": "string", "description": "Cluster name" },
+        "project_id": { "type": "string", "description": "Project ID" },
+        "app_name": { "type": "string", "description": "Application name" },
+        "pod": { "type": "string", "description": "Pod name" },
+        "container": { "type": "string", "description": "Container name (defaults to first container)" },
+        "follow": { "type": "boolean", "default": false, "cli_shorthand": "f", "description": "Stream logs in real-time" },
+        "tail_lines": { "type": "integer", "default": 100, "description": "Number of recent log lines to return", "examples": ["10", "50", "100", "500"] },
+        "since": { "type": "string", "description": "Show logs since duration or RFC3339 timestamp", "examples": ["5m", "15m", "1h", "24h"] },
+        "limit_bytes": { "type": "integer", "description": "Maximum bytes of logs to return", "examples": ["100000", "1000000", "10000000"] }
+      }
+    }
+  },
+  "response": {
+    "type": "object",
+    "properties": {
+      "lines": {
+        "type": "array",
+        "items": { "type": "string" },
+        "description": "Log lines (non-follow mode only)"
+      }
+    }
+  }
+}

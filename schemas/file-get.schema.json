@@ -1,0 +1,59 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "file-get",
+  "title": "Get App Files",
+  "description": "Returns app files. No params: list metadata. --file: specific file(s) with content. --all: all files with content.",
+  "cli": {
+    "path": "app config get"
+  },
+  "method": "GET",
+  "path": "/api/v1/deploy/apps/files",
+  "parameters": {
+    "query": {
+      "type": "object",
+      "required": [
+        "provider",
+        "cluster",
+        "project_id",
+        "app_name"
+      ],
+      "properties": {
+        "provider": {
+          "type": "string",
+          "enum": [
+            "aws",
+            "ovh"
+          ]
+        },
+        "cluster": {
+          "type": "string"
+        },
+        "project_id": {
+          "type": "string"
+        },
+        "app_name": {
+          "type": "string"
+        },
+        "file": {
+          "type": "string",
+          "cli_array_mode": "repeated",
+          "description": "Relative path(s) within app directory. Repeatable for multiple files."
+        },
+        "all": {
+          "type": "boolean",
+          "default": false,
+          "description": "Return all files with content"
+        },
+        "raw": {
+          "type": "boolean",
+          "default": false,
+          "description": "Return raw file text in the content field instead of flattened values (structured files only)."
+        },
+        "pr_number": {
+          "type": "integer",
+          "description": "Read app state from an existing PR's branch instead of the default branch."
+        }
+      }
+    }
+  }
+}

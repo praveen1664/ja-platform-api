@@ -1,0 +1,25 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "me",
+  "title": "Get Caller Identity",
+  "description": "Returns the resolved identity (email and Okta groups) of the user the request is acting on behalf of. No RBAC — users only ever see their own identity.",
+  "cli": { "path": "platform me" },
+  "method": "GET",
+  "path": "/api/v1/me",
+  "parameters": {},
+  "response": {
+    "type": "object",
+    "properties": {
+      "email": { "type": "string" },
+      "groups": {
+        "type": "array",
+        "items": { "type": "string" }
+      },
+      "adminTier": {
+        "type": "string",
+        "enum": ["none", "read", "full"],
+        "description": "The caller's admin capability tier (backend-owned). Reflects capability, not whether admin mode is currently active."
+      }
+    }
+  }
+}

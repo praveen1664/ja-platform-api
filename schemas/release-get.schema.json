@@ -1,0 +1,90 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "release-get",
+  "title": "Get Release Values",
+  "description": "Returns merged Helm values (chart defaults + user overrides) for a release, flattened to dot-paths with source tagging.",
+  "method": "GET",
+  "path": "/api/v1/deploy/apps/releases/values",
+  "parameters": {
+    "query": {
+      "type": "object",
+      "required": [
+        "provider",
+        "cluster",
+        "project_id",
+        "app_name"
+      ],
+      "properties": {
+        "provider": {
+          "type": "string",
+          "enum": [
+            "aws",
+            "ovh"
+          ],
+          "description": "Cloud provider"
+        },
+        "cluster": {
+          "type": "string",
+          "description": "Cluster name"
+        },
+        "project_id": {
+          "type": "string",
+          "description": "Project ID"
+        },
+        "app_name": {
+          "type": "string",
+          "description": "Application name"
+        },
+        "release": {
+          "type": "string",
+          "description": "Release name (required for multi-release apps)"
+        },
+        "show_secrets": {
+          "type": "boolean",
+          "default": false,
+          "description": "Show secret values (requires elevated permission)"
+        },
+        "pr_number": {
+          "type": "integer",
+          "description": "Read app state from an existing PR's branch instead of the default branch. The PR must be open."
+        }
+      }
+    }
+  },
+  "response": {
+    "type": "object",
+    "properties": {
+      "release": {
+        "type": "string"
+      },
+      "chart_name": {
+        "type": "string"
+      },
+      "chart_version": {
+        "type": "string"
+      },
+      "defaults_available": {
+        "type": "boolean"
+      },
+      "values": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string"
+            },
+            "value": {},
+            "source": {
+              "type": "string",
+              "enum": [
+                "override",
+                "default"
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "get-helm-chart-schema",
+  "title": "Get Helm Chart Schema",
+  "description": "Fetches the values.schema.json from a Helm chart package in a Helm repository.",
+  "cli": {},
+  "method": "GET",
+  "path": "/api/v1/helm/chart-schema",
+  "parameters": {
+    "query": {
+      "type": "object",
+      "required": ["repo", "chart"],
+      "properties": {
+        "repo": { "type": "string", "description": "Helm repository URL (e.g., \"https://justadvancetechnology.github.io/helm-charts\")", "examples": ["https://justadvancetechnology.github.io/helm-charts"] },
+        "chart": { "type": "string", "description": "Chart name (e.g., \"generic-app\")", "examples": ["generic-app"] },
+        "version": { "type": "string", "description": "Chart version (e.g., \"2.0.0\"). If omitted, uses the latest version.", "examples": ["1.0.0", "2.0.0"] }
+      }
+    }
+  },
+  "response": {
+    "description": "Raw JSON Schema (values.schema.json) from the Helm chart package. Content-Type: application/schema+json.",
+    "type": "object"
+  }
+}

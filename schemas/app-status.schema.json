@@ -1,0 +1,61 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "app-status",
+  "title": "Application Status",
+  "description": "Returns the current sync and health state of an application.",
+  "cli": {
+    "path": "app status"
+  },
+  "method": "GET",
+  "path": "/api/v1/deploy/apps/status",
+  "parameters": {
+    "query": {
+      "type": "object",
+      "required": [
+        "provider",
+        "cluster",
+        "project_id",
+        "app_name"
+      ],
+      "properties": {
+        "provider": {
+          "type": "string",
+          "enum": [
+            "aws",
+            "ovh"
+          ],
+          "description": "Cloud provider"
+        },
+        "cluster": {
+          "type": "string",
+          "description": "Cluster name"
+        },
+        "project_id": {
+          "type": "string",
+          "description": "Project ID"
+        },
+        "app_name": {
+          "type": "string",
+          "description": "Application name"
+        }
+      }
+    }
+  },
+  "response": {
+    "type": "object",
+    "properties": {
+      "sync_status": {
+        "type": "string",
+        "description": "Sync status (Synced, OutOfSync, Unknown)"
+      },
+      "health_status": {
+        "type": "string",
+        "description": "Health status (Healthy, Degraded, Progressing, Missing)"
+      },
+      "revision": {
+        "type": "string",
+        "description": "Current Git revision"
+      }
+    }
+  }
+}

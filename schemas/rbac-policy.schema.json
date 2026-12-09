@@ -1,0 +1,24 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "rbac-policy",
+  "title": "List RBAC Policy",
+  "description": "Returns the computed RBAC policy showing role-to-project access mappings with per-environment permissions.",
+  "cli": { "path": "rbac policy" },
+  "method": "GET",
+  "path": "/api/v1/rbac/policy",
+  "parameters": {
+    "query": {
+      "type": "object",
+      "properties": {
+        "role": {
+          "type": "string",
+          "description": "Filter by role name (e.g., role_alpha_lima_devops)"
+        },
+        "project": {
+          "type": "string",
+          "description": "Filter by project ID (e.g., ja_platform)"
+        }
+      }
+    }
+  }
+}

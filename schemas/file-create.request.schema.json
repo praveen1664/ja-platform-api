@@ -1,0 +1,79 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "file-create",
+  "title": "Create File",
+  "description": "Creates a new file and updates kustomization.yaml. Auto-creates kustomization.yaml if it doesn't exist.",
+  "cli": {
+    "path": "app config create"
+  },
+  "method": "POST",
+  "path": "/api/v1/deploy/apps/files",
+  "type": "object",
+  "required": [
+    "provider",
+    "cluster",
+    "project_id",
+    "app_name",
+    "file",
+    "content",
+    "type"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "provider": {
+      "type": "string",
+      "enum": [
+        "aws",
+        "ovh"
+      ]
+    },
+    "cluster": {
+      "type": "string",
+      "minLength": 1
+    },
+    "project_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "app_name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "file": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Relative path for the new file within app directory"
+    },
+    "content": {
+      "type": "string",
+      "description": "File content"
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "resource",
+        "configmap"
+      ],
+      "description": "How to register the file in kustomization.yaml"
+    },
+    "configmap_name": {
+      "type": "string",
+      "description": "Required when type=configmap. The ConfigMap name in kustomization.yaml."
+    },
+    "title": {
+      "type": "string"
+    },
+    "auto_merge": {
+      "type": "boolean",
+      "default": false
+    },
+    "pr_number": {
+      "type": "integer",
+      "description": "Append to an existing PR instead of creating a new one."
+    },
+    "draft": {
+      "type": "boolean",
+      "default": false
+    }
+  }
+}

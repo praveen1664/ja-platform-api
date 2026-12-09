@@ -1,0 +1,36 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "get-k8s-app-permissions",
+  "title": "Get K8s App Permissions",
+  "description": "Checks whether the current user has write permissions for a K8s app configuration.",
+  "method": "GET",
+  "path": "/api/v1/k8s/apps/permissions",
+  "parameters": {
+    "query": {
+      "type": "object",
+      "required": [
+        "cluster",
+        "project_id"
+      ],
+      "properties": {
+        "cluster": {
+          "type": "string",
+          "description": "Cluster name (e.g., \"apps-dev-1\")"
+        },
+        "project_id": {
+          "type": "string",
+          "description": "Project ID (e.g., \"ja-testing\")"
+        }
+      }
+    }
+  },
+  "response": {
+    "type": "object",
+    "properties": {
+      "can_write": {
+        "type": "boolean",
+        "description": "Whether the user has write permission"
+      }
+    }
+  }
+}

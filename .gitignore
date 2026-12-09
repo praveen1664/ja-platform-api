@@ -1,0 +1,40 @@
+# Binaries
+bin/
+
+# Pinned tool venv (make install-semgrep, removable with make clean-tools)
+.tools/
+ja-platform-api
+/jas
+/jas.exe
+/jas-mcp
+/jas-mcp.exe
+/server
+/server.exe
+/mcp
+/mcp.exe
+scripts/k8s-app/k8s-app
+scripts/project/project
+scripts/pull-requests/pr
+main/
+
+
+# Environment files
+.env
+.mcp.json
+
+# Private keys
+*.pem
+
+# Data directory (persistent storage)
+data/
+
+# Coverage
+coverage.out
+
+# Schemas (project.schema.json is fetched from remote at runtime, not embedded)
+schemas/project.schema.json
+
+tmp
+docs/sdd
+.worktrees/
+docs/superpowers/plans/

@@ -1,0 +1,19 @@
+# gitleaks config. Extends the default rule set rather than replacing it: a hand-rolled
+# rule list is a blocklist of the secret shapes someone thought of, and the shapes nobody
+# thought of are exactly the ones that leak.
+#
+# Every allowlist below is scoped to BOTH a path and the literal synthetic value. A path-only
+# allowlist would mean a real credential pasted into that same file scans clean forever,
+# which is how an exemption written for a fixture ends up covering an incident.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Fixture RSA key in the secret-loading test. The key body is the word 'test'; it is not a key and cannot sign anything."
+paths = ['''^internal/config/config_test\.go$''']
+regexes = ['''-----BEGIN RSA PRIVATE KEY-----\\ntest\\n-----END RSA PRIVATE KEY-----''']
+
+[[allowlists]]
+description = "curl examples in the service-auth design doc, using placeholder tokens that were never issued."
+paths = ['''^docs/superpowers/plans/2026-04-09-service-auth-impersonation\.md$''']
+regexes = ['''Bearer (test-secret-key-12345|invalid-key)''']

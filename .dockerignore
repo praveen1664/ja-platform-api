@@ -1,0 +1,17 @@
+# Local dev stuff
+.DS_Store
+
+# Build artifacts
+bin/
+
+# GitHub
+.github/
+
+# Docs
+*.md
+
+# Configurations
+.dockerignore
+.gitignore
+.pre-commit-config.yaml
+Dockerfile

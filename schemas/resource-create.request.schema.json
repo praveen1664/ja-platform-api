@@ -1,0 +1,78 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "resource-create",
+  "title": "Create Resource",
+  "description": "Adds a new resource file and updates kustomization.yaml to reference it.",
+  "method": "POST",
+  "path": "/api/v1/deploy/apps/resources",
+  "type": "object",
+  "required": [
+    "provider",
+    "cluster",
+    "project_id",
+    "app_name",
+    "file",
+    "type",
+    "content"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "provider": {
+      "type": "string",
+      "enum": [
+        "aws",
+        "ovh"
+      ]
+    },
+    "cluster": {
+      "type": "string",
+      "minLength": 1
+    },
+    "project_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "app_name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "file": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Relative path for the new file"
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "resource",
+        "configmap"
+      ],
+      "description": "Where to add the reference in kustomization.yaml"
+    },
+    "configmap_name": {
+      "type": "string",
+      "description": "Required for type=configmap"
+    },
+    "content": {
+      "type": "string",
+      "minLength": 1,
+      "description": "File content"
+    },
+    "title": {
+      "type": "string"
+    },
+    "auto_merge": {
+      "type": "boolean",
+      "default": false
+    },
+    "pr_number": {
+      "type": "integer",
+      "description": "Append changes to an existing PR instead of creating a new one. The PR must be open."
+    },
+    "draft": {
+      "type": "boolean",
+      "default": false,
+      "description": "Create the PR as a draft. Mutually exclusive with --pr."
+    }
+  }
+}
